@@ -1,0 +1,27 @@
+# WirePlumber rule for ReSpeaker 4-Mic HAT (mainline simple-audio-card + userspace AC108)
+# Locks ALSA hardware parameters to match the AC108 fixed I2S Master clock
+# (2 channels, S32_LE, fixed rate). PipeWire resamples transparently to 16 kHz mono for LVA.
+monitor.alsa.rules = [
+    {
+        matches = [
+            {
+                node.name = "~alsa_input.*seeed.*4mic.*"
+            }
+            {
+                alsa.card_id = "seeed4mici2s"
+                media.class = "Audio/Source"
+            }
+        ]
+        actions = {
+            update-props = {
+                audio.format = "S32LE"
+                audio.rate = __AC108_RATE__
+                audio.allowed-rates = [ __AC108_RATE__ ]
+                audio.channels = 2
+                api.alsa.disable-batch = true
+                session.suspend-timeout-seconds = 0
+                node.pause-on-idle = false
+            }
+        }
+    }
+]

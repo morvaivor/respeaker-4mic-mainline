@@ -1,0 +1,61 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * ReSpeaker 4-Mic Array Pi HAT (AC108) - Alternative mainline overlay
+ * using snd-soc-dmic (compatible = "dmic-codec") instead of snd-soc-spdif-rx.
+ *
+ * Automatically selected by install-4mic-mainline.sh if a kernel ships
+ * snd-soc-dmic instead of snd-soc-spdif-rx.
+ *
+ * Compile:
+ *   dtc -@ -I dts -O dtb -o seeed-4mic-i2s.dtbo seeed-4mic-dmic-overlay.dts
+ */
+
+/ {
+	compatible = "brcm,bcm2835";
+
+	fragment@0 {
+		target = <&i2s>;
+		__overlay__ {
+			#sound-dai-cells = <0>;
+			status = "okay";
+		};
+	};
+
+	fragment@1 {
+		target-path = "/";
+		__overlay__ {
+			ac108_i2s_in: ac108-dmic-codec {
+				compatible = "dmic-codec";
+				#sound-dai-cells = <0>;
+				num-channels = <2>;
+				status = "okay";
+			};
+		};
+	};
+
+	fragment@2 {
+		target-path = "/";
+		__overlay__ {
+			seeed-4mic-sound {
+				compatible = "simple-audio-card";
+				simple-audio-card,name = "seeed-4mic-i2s";
+				simple-audio-card,format = "i2s";
+				status = "okay";
+
+				/* AC108 is I2S Master (drives BCLK & LRCK from onboard 24 MHz crystal) */
+				simple-audio-card,bitclock-master = <&codec_dai>;
+				simple-audio-card,frame-master = <&codec_dai>;
+
+				cpu_dai: simple-audio-card,cpu {
+					sound-dai = <&i2s>;
+				};
+
+				codec_dai: simple-audio-card,codec {
+					sound-dai = <&ac108_i2s_in>;
+				};
+			};
+		};
+	};
+};

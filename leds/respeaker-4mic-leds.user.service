@@ -1,0 +1,13 @@
+[Unit]
+Description=ReSpeaker 4-Mic HAT APA102 LED Ring Controller for LVA
+After=linux-voice-assistant.service
+Wants=linux-voice-assistant.service
+
+[Service]
+Type=simple
+ExecStart=%h/linux-voice-assistant/.venv/bin/python %h/respeaker-4mic-mainline/leds/respeaker_4mic_leds.py --host 127.0.0.1 --port 6055 --brightness 12
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

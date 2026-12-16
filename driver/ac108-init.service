@@ -1,0 +1,15 @@
+[Unit]
+Description=Initialize ReSpeaker 4-Mic HAT (AC108 codec) over I2C
+Documentation=https://github.com/OHF-Voice/linux-voice-assistant
+After=systemd-modules-load.service dev-i2c\x2d1.device
+Before=sound.target multi-user.target
+Wants=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=-/etc/default/ac108-init
+ExecStart=/bin/sh -c 'exec /usr/local/bin/ac108-ctl init --rate "${AC108_RATE:-48000}" --pga-db "${AC108_PGA_DB:-20}" --dvol "${AC108_DVOL:-160}" --mix "${AC108_MIX:-pairs}" ${AC108_EXTRA_ARGS}'
+
+[Install]
+WantedBy=multi-user.target

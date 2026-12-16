@@ -1,0 +1,27 @@
+[Unit]
+Description=OHF-Voice Linux Voice Assistant (ReSpeaker 4-Mic HAT)
+After=network-online.target pipewire.service pipewire-pulse.service wireplumber.service
+Wants=network-online.target pipewire-pulse.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/linux-voice-assistant
+# Tip: replace --audio-output-device "pulse" with "pulse/<sink_name>" from `pactl list sinks short` if you have multiple outputs.
+ExecStart=%h/linux-voice-assistant/.venv/bin/python -m linux_voice_assistant \
+  --name "lva-respeaker4" \
+  --preferences-file "%h/linux-voice-assistant/preferences.json" \
+  --wake-word-root-dir "%h/linux-voice-assistant/wakewords" \
+  --audio-input-device "alsa_input.platform-seeed-4mic-sound.stereo-fallback" \
+  --audio-output-device "pulse" \
+  --audio-input-channels 1 \
+  --mic-auto-gain 3 \
+  --mic-noise-suppression 2 \
+  --wake-model "okay_nabu" \
+  --stop-model "stop" \
+  --peripheral-host "127.0.0.1" \
+  --peripheral-port 6055
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

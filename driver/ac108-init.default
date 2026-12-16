@@ -1,0 +1,21 @@
+# Configuration for ac108-init.service (ReSpeaker 4-Mic HAT userspace I2C driver)
+# After editing, apply with:
+#   sudo systemctl restart ac108-init.service
+
+# Fixed hardware sample rate (48000 recommended for PipeWire compatibility; 16000 also supported)
+AC108_RATE=48000
+
+# Analog PGA gain in dB (0..31). 30 dB + dvol 180 is validated for far-field voice on Pi Zero 2 W.
+AC108_PGA_DB=30
+
+# Digital volume register (0..255). 160 ~= +0.75 dB, 180 ~= +15.75 dB.
+AC108_DVOL=180
+
+# Hardware 4-mic digital mixer mode:
+#   pairs -> L = (MIC1+MIC2)/2, R = (MIC3+MIC4)/2  (recommended: uses all 4 mics)
+#   all   -> L = R = (MIC1+MIC2+MIC3+MIC4)/4
+#   raw   -> L = MIC1, R = MIC3 (2 opposite mics, no mixing)
+AC108_MIX=pairs
+
+# Extra flags if needed during hardware tuning (e.g. --invert-bclk --invert-lrck --no-hpf)
+AC108_EXTRA_ARGS=

@@ -1,0 +1,70 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * ReSpeaker 4-Mic Array Pi HAT (AC108) - Kernel-independent mainline overlay.
+ *
+ * Uses ONLY stock mainline Raspberry Pi kernel modules:
+ *   - snd-soc-simple-card  (compatible = "simple-audio-card")
+ *   - snd-soc-spdif-rx     (compatible = "linux,spdif-dir", generic I2S capture stub)
+ *
+ * Zero out-of-tree kernel module, zero DKMS, survives all kernel upgrades.
+ * The AC108 codec itself (I2C 0x3b) is initialized from userspace by
+ * ac108_init.py (ac108-init.service) in standard 2-channel Philips I2S
+ * Master mode (32-bit slots, 24 MHz crystal -> 24.576 MHz PLL).
+ *
+ * Target hardware: Raspberry Pi Zero 2 W / Pi 3 / Pi 4 (BCM2835 I2S).
+ *
+ * Compile:
+ *   dtc -@ -I dts -O dtb -o seeed-4mic-i2s.dtbo seeed-4mic-i2s-overlay.dts
+ */
+
+/ {
+	compatible = "brcm,bcm2835";
+
+	/* Enable BCM2835 I2S controller */
+	fragment@0 {
+		target = <&i2s>;
+		__overlay__ {
+			#sound-dai-cells = <0>;
+			status = "okay";
+		};
+	};
+
+	/* Generic capture-only I2S receiver stub (in-tree snd-soc-spdif-rx) */
+	fragment@1 {
+		target-path = "/";
+		__overlay__ {
+			ac108_i2s_in: ac108-spdif-receiver {
+				compatible = "linux,spdif-dir";
+				#sound-dai-cells = <0>;
+				status = "okay";
+			};
+		};
+	};
+
+	/* Sound card: new top-level node so onboard/USB/HDMI/BT audio stay intact */
+	fragment@2 {
+		target-path = "/";
+		__overlay__ {
+			seeed-4mic-sound {
+				compatible = "simple-audio-card";
+				simple-audio-card,name = "seeed-4mic-i2s";
+				simple-audio-card,format = "i2s";
+				status = "okay";
+
+				/* AC108 is I2S Master (drives BCLK & LRCK from onboard 24 MHz crystal) */
+				simple-audio-card,bitclock-master = <&codec_dai>;
+				simple-audio-card,frame-master = <&codec_dai>;
+
+				cpu_dai: simple-audio-card,cpu {
+					sound-dai = <&i2s>;
+				};
+
+				codec_dai: simple-audio-card,codec {
+					sound-dai = <&ac108_i2s_in>;
+				};
+			};
+		};
+	};
+};
